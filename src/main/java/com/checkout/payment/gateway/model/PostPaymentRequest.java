@@ -1,82 +1,55 @@
 package com.checkout.payment.gateway.model;
 
+import com.checkout.payment.gateway.validation.ValidExpiry;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.io.Serializable;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 
-public class PostPaymentRequest implements Serializable {
+@ValidExpiry
+public record PostPaymentRequest(
+    @JsonProperty("card_number")
+    @NotNull(message = "card_number is required")
+    @Pattern(regexp = "\\d{14,19}", message = "card_number must be 14-19 digits")
+    String cardNumber,
 
-  @JsonProperty("card_number_last_four")
-  private int cardNumberLastFour;
-  @JsonProperty("expiry_month")
-  private int expiryMonth;
-  @JsonProperty("expiry_year")
-  private int expiryYear;
-  private String currency;
-  private int amount;
-  private int cvv;
+    @JsonProperty("expiry_month")
+    @NotNull(message = "expiry_month is required")
+    @Min(value = 1, message = "expiry_month must be between 1 and 12")
+    @Max(value = 12, message = "expiry_month must be between 1 and 12")
+    Integer expiryMonth,
 
-  public int getCardNumberLastFour() {
-    return cardNumberLastFour;
-  }
+    @JsonProperty("expiry_year")
+    @NotNull(message = "expiry_year is required")
+    @Min(value = 1000, message = "expiry_year must be a four-digit year")
+    @Max(value = 9999, message = "expiry_year must be a four-digit year")
+    Integer expiryYear,
 
-  public void setCardNumberLastFour(int cardNumberLastFour) {
-    this.cardNumberLastFour = cardNumberLastFour;
-  }
+    @JsonProperty("currency")
+    @NotNull(message = "currency is required")
+    @Pattern(regexp = "USD|GBP|EUR", message = "currency must be one of USD, GBP, EUR")
+    String currency,
 
-  public int getExpiryMonth() {
-    return expiryMonth;
-  }
+    @JsonProperty("amount")
+    @NotNull(message = "amount is required")
+    @Positive(message = "amount must be a positive integer (minor currency units)")
+    Integer amount,
 
-  public void setExpiryMonth(int expiryMonth) {
-    this.expiryMonth = expiryMonth;
-  }
+    @JsonProperty("cvv")
+    @NotNull(message = "cvv is required")
+    @Pattern(regexp = "\\d{3,4}", message = "cvv must be 3-4 digits")
+    String cvv) {
 
-  public int getExpiryYear() {
-    return expiryYear;
-  }
-
-  public void setExpiryYear(int expiryYear) {
-    this.expiryYear = expiryYear;
-  }
-
-  public String getCurrency() {
-    return currency;
-  }
-
-  public void setCurrency(String currency) {
-    this.currency = currency;
-  }
-
-  public int getAmount() {
-    return amount;
-  }
-
-  public void setAmount(int amount) {
-    this.amount = amount;
-  }
-
-  public int getCvv() {
-    return cvv;
-  }
-
-  public void setCvv(int cvv) {
-    this.cvv = cvv;
-  }
-
-  @JsonProperty("expiry_date")
-  public String getExpiryDate() {
-    return String.format("%d/%d", expiryMonth, expiryYear);
-  }
-
+  // Never print the card number or CVV.
   @Override
   public String toString() {
     return "PostPaymentRequest{" +
-        "cardNumberLastFour=" + cardNumberLastFour +
-        ", expiryMonth=" + expiryMonth +
+        "expiryMonth=" + expiryMonth +
         ", expiryYear=" + expiryYear +
         ", currency='" + currency + '\'' +
         ", amount=" + amount +
-        ", cvv=" + cvv +
         '}';
   }
 }

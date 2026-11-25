@@ -12,4 +12,16 @@ services:
       - type: bind
         source: ./imposters
         target: /imposters
-      
+
+  # The gateway itself. Only started with: docker-compose --profile app up --build
+  # (a plain "docker-compose up" starts just the simulator, so ./gradlew bootRun keeps working).
+  payment_gateway:
+    container_name: payment_gateway
+    profiles: ["app"]
+    build: .
+    ports:
+      - "8090:8090"
+    environment:
+      ACQUIRING_BANK_URL: http://bank_simulator:8080/payments
+    depends_on:
+      - bank_simulator
