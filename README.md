@@ -244,16 +244,10 @@ Production concerns I deliberately did not build:
   security fixes. I kept it to stay aligned with the template; the first production step would be
   upgrading to a supported release, then moving from `RestTemplate` to `RestClient` and enabling
   virtual threads for the blocking bank call.
-- **Money type.** `amount` is an `int` of minor units (about 21 million major units maximum); use
-  `long` for production.
 - **Compliance and security.** The gateway receives raw card numbers (PCI DSS scope), so it needs
   TLS, authentication, rate limiting and audit logging.
 - **Deeper observability.** Distributed tracing, dashboards and alerts on the approval rate, and
   structured (JSON) logs.
-- **Stricter JSON typing.** Jackson accepts `"amount": "100"` (a string) as 100; strict coercion
-  could be switched on.
-- **Error format.** I kept the `Rejected` body shape because the assessment names that status.
-  RFC 7807 Problem Details would conflict with it.
 
 ## Template structure
 
